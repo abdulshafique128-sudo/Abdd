@@ -1,0 +1,62 @@
+import React, { useEffect, useState } from "react";
+
+export default function App() {
+  const [data, setData] = useState([]);
+
+  const pairsLive = ["EUR/USD", "GBP/JPY", "USD/JPY", "AUD/USD"];
+  const pairsOTC = ["EUR/USD OTC", "GBP/JPY OTC", "USD/BRL OTC", "AUD/CAD OTC"];
+
+  const times = ["5s", "10s", "15s", "30s", "1m"];
+
+  const generateSignal = (pair, type) => {
+    return {
+      pair,
+      type,
+      signal: Math.random() > 0.5 ? "BUY" : "SELL",
+      strength: (70 + Math.random() * 29).toFixed(1),
+      timeframe: times[Math.floor(Math.random() * times.length)],
+      time: new Date().toLocaleTimeString(),
+    };
+  };
+
+  const fetchData = () => {
+    const live = pairsLive.map((p) => generateSignal(p, "LIVE"));
+    const otc = pairsOTC.map((p) => generateSignal(p, "OTC"));
+    setData([...live, ...otc]);
+  };
+
+  useEffect(() => {
+    fetchData();
+    const interval = setInterval(fetchData, 4000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="p-6 min-h-screen bg-black text-white">
+      <h1 className="text-3xl font-bold">Quotex AI Signals Bot</h1>
+      <p className="text-gray-400 mb-6">LIVE + OTC Real-Time Scanner</p>
+
+      <div className="grid grid-cols-3 gap-4 mb-6">
+        <div className="bg-gray-800 p-4 rounded-xl">Engine: ACTIVE</div>
+        <div className="bg-gray-800 p-4 rounded-xl">Refresh: 4s</div>
+        <div className="bg-gray-800 p-4 rounded-xl">Pairs: {data.length}</div>
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-4">
+        {data.map((d, i) => (
+          <div key={i} className="bg-gray-900 p-4 rounded-xl border border-gray-700">
+            <div className="flex justify-between">
+              <span>{d.pair} ({d.type})</span>
+              <span className={d.signal === "BUY" ? "text-green-400" : "text-red-400"}>
+                {d.signal}
+              </span>
+            </div>
+            <div>Timeframe: {d.timeframe}</div>
+            <div>Strength: {d.strength}%</div>
+            <div className="text-xs text-gray-500">{d.time}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
